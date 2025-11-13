@@ -1,0 +1,33 @@
+# Serving Configuration
+
+# Model paths
+model:
+  model_path: "models/model.pkl"
+  preprocessor_path: "models/preprocessor.pkl"
+  model_version: "v1.0.0"
+
+# API configuration
+api:
+  host: "0.0.0.0"
+  port: 8000
+  workers: 4
+  reload: false  # Set to true for development
+
+# CORS configuration
+cors:
+  allow_origins: ["*"]  # Configure appropriately for production
+  allow_credentials: true
+  allow_methods: ["*"]
+  allow_headers: ["*"]
+
+# Logging
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: null  # Set to file path to enable file logging
+
+# Monitoring
+monitoring:
+  enabled: true
+  metrics_endpoint: "/metrics"
+

@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mlops-config
+data:
+  serving_config.yaml: |
+    model:
+      model_path: "/app/models/model.pkl"
+      preprocessor_path: "/app/models/preprocessor.pkl"
+    api:
+      host: "0.0.0.0"
+      port: 8000
+    logging:
+      level: "INFO"
+

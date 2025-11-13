@@ -1,0 +1,45 @@
+# Monitoring Configuration
+
+# Prometheus configuration
+prometheus:
+  enabled: true
+  scrape_interval: 15s
+  scrape_timeout: 10s
+  targets:
+    - "localhost:8000"
+
+# Model monitoring
+model_monitoring:
+  enabled: true
+  drift_detection:
+    enabled: true
+    threshold: 0.1
+  performance_tracking:
+    enabled: true
+    metrics:
+      - accuracy
+      - precision
+      - recall
+      - f1_score
+
+# Service monitoring
+service_monitoring:
+  enabled: true
+  metrics:
+    - request_count
+    - request_latency
+    - error_rate
+    - cpu_usage
+    - memory_usage
+
+# Alerting
+alerting:
+  enabled: true
+  channels:
+    - email
+    - slack
+  thresholds:
+    error_rate: 0.05
+    latency_p95: 1000  # milliseconds
+    drift_score: 0.2
+

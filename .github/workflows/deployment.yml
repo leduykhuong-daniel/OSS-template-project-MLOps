@@ -1,0 +1,31 @@
+name: Deployment Pipeline
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'src/serving/**'
+      - 'docker/Dockerfile.serving'
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v2
+    
+    - name: Build Docker image
+      run: |
+        docker build -f docker/Dockerfile.serving -t mlops-model-serving:latest .
+    
+    - name: Run tests
+      run: |
+        docker run --rm mlops-model-serving:latest pytest tests/
+    
+    # Add deployment steps here (e.g., push to registry, deploy to K8s)
+
