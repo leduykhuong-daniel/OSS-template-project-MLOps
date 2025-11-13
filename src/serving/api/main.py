@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 import logging
 
 from src.serving.api.routes import router
+from src.serving.api.multi_model_routes import router as multi_model_router
 
 # Configure logging
 logging.basicConfig(
@@ -15,9 +16,9 @@ logger = logging.getLogger(__name__)
 
 # Create FastAPI app
 app = FastAPI(
-    title="MLOps Model Serving API",
-    description="API for serving machine learning models",
-    version="1.0.0"
+    title="MLOps Multi-Model Serving API",
+    description="API for serving multiple machine learning models",
+    version="2.0.0"
 )
 
 # Add CORS middleware
@@ -30,16 +31,22 @@ app.add_middleware(
 )
 
 # Include routers
-app.include_router(router, prefix="/api/v1", tags=["predictions"])
+app.include_router(router, prefix="/api/v1", tags=["predictions"])  # Legacy single model
+app.include_router(multi_model_router, prefix="/api/v1", tags=["multi-model"])
 
 
 @app.get("/")
 async def root():
     """Root endpoint."""
+    from src.common.model_registry import ModelRegistry
+    registry = ModelRegistry()
+    
     return {
-        "message": "MLOps Model Serving API",
-        "version": "1.0.0",
-        "docs": "/docs"
+        "message": "MLOps Multi-Model Serving API",
+        "version": "2.0.0",
+        "docs": "/docs",
+        "total_models": len(registry.models),
+        "production_models": len(registry.get_production_models())
     }
 
 

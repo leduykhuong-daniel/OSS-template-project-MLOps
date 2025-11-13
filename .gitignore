@@ -52,13 +52,13 @@ data/processed/
 *.hdf5
 
 # Models (use MLflow instead)
-models/*.pkl
-models/*.joblib
-models/*.h5
-models/*.pb
-models/*.onnx
-models/*.pt
-models/*.pth
+models/*/v*/model.pkl
+models/*/v*/preprocessor.pkl
+models/*/v*/metrics.json
+models/*/v*/feature_importance.json
+models/*/v*/cluster_centers.json
+# Keep directory structure
+!models/*/v*/.gitkeep
 
 # MLflow
 mlruns/
@@ -100,4 +100,3 @@ dmypy.json
 
 # OS
 Thumbs.db
-

@@ -1,0 +1,79 @@
+# Collection Strategy Model Configuration
+
+# Model metadata
+model:
+  model_id: "collection_strategy"
+  name: "Collection Strategy Model"
+  type: "classification"
+  version: "v1.0.0"
+
+# Data paths
+data:
+  raw_data_path: "data/raw/collection_strategy"
+  processed_data_path: "data/processed/collection_strategy"
+  train_data_path: "data/processed/collection_strategy/train.csv"
+  test_data_path: "data/processed/collection_strategy/test.csv"
+  target_column: "collection_strategy"  # soft_collection, medium_collection, hard_collection, legal_action
+
+# Model configuration
+model_config:
+  type: "xgboost"  # xgboost, lightgbm, random_forest
+  parameters:
+    n_estimators: 200
+    max_depth: 10
+    learning_rate: 0.05
+    subsample: 0.8
+    colsample_bytree: 0.8
+    random_state: 42
+
+# Training parameters
+training:
+  test_size: 0.2
+  validation_split: 0.1
+  random_state: 42
+  cv_folds: 5
+
+# Preprocessing
+preprocessing:
+  categorical_columns:
+    - "customer_segment"
+    - "loan_type"
+    - "previous_collection_outcome"
+  numerical_columns:
+    - "days_past_due"
+    - "outstanding_amount"
+    - "debt_to_income_ratio"
+    - "collection_score"
+    - "customer_response_rate"
+
+# Feature engineering
+feature_engineering:
+  create_interactions: true
+  polynomial_features: false
+  feature_selection: true
+  collection_history_features: true  # Past collection success rates
+  customer_communication_features: true  # Response patterns
+
+# MLflow configuration
+mlflow:
+  tracking_uri: "sqlite:///mlruns/mlflow.db"
+  experiment_name: "collection_strategy_experiment"
+  registered_model_name: "collection_strategy_model"
+
+# Output paths
+output:
+  model_path: "models/collection_strategy/v1.0.0/model.pkl"
+  preprocessor_path: "models/collection_strategy/v1.0.0/preprocessor.pkl"
+  metrics_path: "models/collection_strategy/v1.0.0/metrics.json"
+  feature_importance_path: "models/collection_strategy/v1.0.0/feature_importance.json"
+
+# Evaluation metrics
+evaluation:
+  primary_metric: "f1_score"  # Multi-class F1 score
+  metrics:
+    - "accuracy"
+    - "precision_macro"
+    - "recall_macro"
+    - "f1_score_macro"
+    - "confusion_matrix"
+

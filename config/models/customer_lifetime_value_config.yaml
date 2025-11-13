@@ -1,0 +1,84 @@
+# Customer Lifetime Value Model Configuration
+
+# Model metadata
+model:
+  model_id: "customer_lifetime_value"
+  name: "Customer Lifetime Value Model"
+  type: "regression"
+  version: "v1.0.0"
+
+# Data paths
+data:
+  raw_data_path: "data/raw/customer_lifetime_value"
+  processed_data_path: "data/processed/customer_lifetime_value"
+  train_data_path: "data/processed/customer_lifetime_value/train.csv"
+  test_data_path: "data/processed/customer_lifetime_value/test.csv"
+  target_column: "customer_lifetime_value"  # Total predicted value
+
+# Model configuration
+model_config:
+  type: "lightgbm"  # lightgbm, xgboost, gradient_boosting
+  parameters:
+    n_estimators: 300
+    max_depth: 10
+    learning_rate: 0.03
+    num_leaves: 50
+    subsample: 0.8
+    colsample_bytree: 0.8
+    reg_alpha: 0.1
+    reg_lambda: 1.0
+    random_state: 42
+
+# Training parameters
+training:
+  test_size: 0.2
+  validation_split: 0.1
+  random_state: 42
+  cv_folds: 5
+
+# Preprocessing
+preprocessing:
+  categorical_columns:
+    - "customer_segment"
+    - "product_category"
+    - "acquisition_channel"
+  numerical_columns:
+    - "customer_age_months"
+    - "average_monthly_revenue"
+    - "transaction_frequency"
+    - "average_transaction_value"
+    - "retention_rate"
+    - "cross_sell_count"
+
+# Feature engineering
+feature_engineering:
+  create_interactions: true
+  polynomial_features: false
+  feature_selection: true
+  temporal_features: true  # Customer age, tenure, etc.
+  behavioral_features: true  # Engagement, loyalty metrics
+  rfm_features: true  # Recency, Frequency, Monetary
+
+# MLflow configuration
+mlflow:
+  tracking_uri: "sqlite:///mlruns/mlflow.db"
+  experiment_name: "customer_lifetime_value_experiment"
+  registered_model_name: "customer_lifetime_value_model"
+
+# Output paths
+output:
+  model_path: "models/customer_lifetime_value/v1.0.0/model.pkl"
+  preprocessor_path: "models/customer_lifetime_value/v1.0.0/preprocessor.pkl"
+  metrics_path: "models/customer_lifetime_value/v1.0.0/metrics.json"
+  feature_importance_path: "models/customer_lifetime_value/v1.0.0/feature_importance.json"
+
+# Evaluation metrics
+evaluation:
+  primary_metric: "rmse"  # Root Mean Squared Error
+  metrics:
+    - "mse"
+    - "rmse"
+    - "mae"
+    - "mape"
+    - "r2_score"
+

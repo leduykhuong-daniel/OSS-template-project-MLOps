@@ -7,6 +7,7 @@ Template dự án MLOps (Machine Learning Operations) hoàn chỉnh với kiến
 ## 📋 Mục lục
 
 - [Tổng quan](#tổng-quan)
+- [Tính năng Multi-Model](#tính-năng-multi-model) ⭐ NEW
 - [Kiến trúc MLOps](#kiến-trúc-mlops)
   - [1. Training Phase (Giai đoạn Training)](#1-training-phase-giai-đoạn-training)
   - [2. Deployment Phase (Giai đoạn Deployment)](#2-deployment-phase-giai-đoạn-deployment)
@@ -14,6 +15,7 @@ Template dự án MLOps (Machine Learning Operations) hoàn chỉnh với kiến
 - [Cấu trúc dự án](#cấu-trúc-dự-án)
 - [Công nghệ sử dụng](#công-nghệ-sử-dụng)
 - [Hướng dẫn sử dụng](#hướng-dẫn-sử-dụng)
+- [Multi-Model Management](#multi-model-management) ⭐ NEW
 - [Workflow MLOps](#workflow-mlops)
 
 ## 🎯 Tổng quan
@@ -24,6 +26,26 @@ Kiến trúc được chia thành 3 giai đoạn chính:
 - **Training**: Phát triển, training và đánh giá model
 - **Deployment**: Đóng gói và triển khai model lên production
 - **Monitoring**: Giám sát model và service trong môi trường production
+
+## ⭐ Tính năng Multi-Model
+
+Template này đã được cải tiến để hỗ trợ **quản lý nhiều ML models trong một dự án**, đặc biệt phù hợp cho:
+
+- **Quy trình tín dụng end-to-end** với nhiều models ở các giai đoạn khác nhau
+- **Workflow phức tạp** với dependencies giữa các models
+- **Quản lý lifecycle** đồng nhất cho tất cả models
+
+### Tính năng chính:
+
+✅ **Model Catalog**: Quản lý tập trung tất cả models trong `config/model_catalog.yaml`  
+✅ **Model Registry**: Quản lý lifecycle, versioning, và dependencies  
+✅ **Multi-Model API**: Serving nhiều models với routing thông minh  
+✅ **Workflow Support**: Định nghĩa và chạy workflows end-to-end  
+✅ **Per-Model Config**: Mỗi model có config riêng biệt  
+✅ **Stage-based Organization**: Tổ chức models theo giai đoạn trong quy trình  
+✅ **Dependency Management**: Tự động xử lý dependencies giữa models  
+
+📖 **Xem chi tiết**: [Multi-Model Guide](docs/MULTI_MODEL_GUIDE.md)
 
 ## 🏗️ Kiến trúc MLOps
 
@@ -243,9 +265,14 @@ template-project-MLOps/
 │   └── deployment_guide.md            # Deployment guide
 │
 └── config/                             # Configuration files
-    ├── training_config.yaml           # Training configuration
+    ├── model_catalog.yaml             # ⭐ Model catalog (multi-model management)
+    ├── training_config.yaml           # Training configuration (legacy)
     ├── serving_config.yaml            # Serving configuration
-    └── monitoring_config.yaml         # Monitoring configuration
+    ├── monitoring_config.yaml         # Monitoring configuration
+    └── models/                        # ⭐ Per-model configurations
+        ├── credit_scoring_config.yaml
+        ├── fraud_detection_config.yaml
+        └── ...
 ```
 
 ## 🛠️ Công nghệ sử dụng
@@ -284,6 +311,47 @@ template-project-MLOps/
 - **Prometheus**: Metrics collection và storage
 - **Grafana**: Visualization và dashboards
 - **Custom monitoring tools**: Model-specific monitoring
+
+## 🔄 Multi-Model Management
+
+### Model Catalog
+
+File `config/model_catalog.yaml` quản lý tất cả models:
+
+```yaml
+models:
+  credit_scoring:
+    name: "Credit Scoring Model"
+    stage: "underwriting"
+    status: "production"
+    version: "v1.0.0"
+    dependencies: []
+```
+
+### Training Models
+
+```bash
+# Train một model cụ thể
+./scripts/train_model.sh credit_scoring
+
+# Train tất cả models trong một stage
+./scripts/train_stage.sh underwriting
+```
+
+### Multi-Model API
+
+```bash
+# List tất cả models
+GET /api/v1/models
+
+# Predict với một model
+POST /api/v1/models/{model_id}/predict
+
+# Predict với workflow end-to-end
+POST /api/v1/workflows/{workflow_name}/predict
+```
+
+📖 **Xem hướng dẫn chi tiết**: [Multi-Model Guide](docs/MULTI_MODEL_GUIDE.md)
 
 ## 🚀 Hướng dẫn sử dụng
 

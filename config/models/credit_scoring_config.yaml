@@ -1,0 +1,76 @@
+# Credit Scoring Model Configuration
+
+# Model metadata
+model:
+  model_id: "credit_scoring"
+  name: "Credit Scoring Model"
+  type: "classification"
+  version: "v1.0.0"
+
+# Data paths
+data:
+  raw_data_path: "data/raw/credit_scoring"
+  processed_data_path: "data/processed/credit_scoring"
+  train_data_path: "data/processed/credit_scoring/train.csv"
+  test_data_path: "data/processed/credit_scoring/test.csv"
+  target_column: "credit_score"  # hoặc "approval_status"
+
+# Model configuration
+model_config:
+  type: "random_forest"  # random_forest, xgboost, lightgbm, etc.
+  parameters:
+    n_estimators: 100
+    max_depth: 10
+    min_samples_split: 5
+    min_samples_leaf: 2
+    random_state: 42
+
+# Training parameters
+training:
+  test_size: 0.2
+  validation_split: 0.1
+  random_state: 42
+  cv_folds: 5
+
+# Preprocessing
+preprocessing:
+  categorical_columns:
+    - "employment_status"
+    - "education_level"
+    - "marital_status"
+  numerical_columns:
+    - "age"
+    - "income"
+    - "loan_amount"
+    - "credit_history_length"
+
+# Feature engineering
+feature_engineering:
+  create_interactions: true
+  polynomial_features: false
+  feature_selection: true
+
+# MLflow configuration
+mlflow:
+  tracking_uri: "sqlite:///mlruns/mlflow.db"
+  experiment_name: "credit_scoring_experiment"
+  registered_model_name: "credit_scoring_model"
+
+# Output paths
+output:
+  model_path: "models/credit_scoring/v1.0.0/model.pkl"
+  preprocessor_path: "models/credit_scoring/v1.0.0/preprocessor.pkl"
+  metrics_path: "models/credit_scoring/v1.0.0/metrics.json"
+  feature_importance_path: "models/credit_scoring/v1.0.0/feature_importance.json"
+
+# Evaluation metrics
+evaluation:
+  primary_metric: "roc_auc"
+  metrics:
+    - "accuracy"
+    - "precision"
+    - "recall"
+    - "f1_score"
+    - "roc_auc"
+    - "pr_auc"
+
