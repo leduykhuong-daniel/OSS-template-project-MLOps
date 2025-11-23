@@ -1,0 +1,84 @@
+# Premium Calculation Model Configuration
+
+# Model metadata
+model:
+  model_id: "premium_calculation"
+  name: "Premium Calculation Model"
+  type: "regression"
+  version: "v1.0.0"
+
+# Data paths
+data:
+  raw_data_path: "data/raw/premium_calculation"
+  processed_data_path: "data/processed/premium_calculation"
+  train_data_path: "data/processed/premium_calculation/train.csv"
+  test_data_path: "data/processed/premium_calculation/test.csv"
+  target_column: "premium_amount"
+
+# Model configuration
+model_config:
+  type: "lightgbm"  # lightgbm, xgboost, gradient_boosting
+  parameters:
+    n_estimators: 250
+    max_depth: 10
+    learning_rate: 0.05
+    num_leaves: 50
+    subsample: 0.8
+    colsample_bytree: 0.8
+    reg_alpha: 0.1
+    reg_lambda: 1.0
+    random_state: 42
+
+# Training parameters
+training:
+  test_size: 0.2
+  validation_split: 0.1
+  random_state: 42
+  cv_folds: 5
+
+# Preprocessing
+preprocessing:
+  categorical_columns:
+    - "risk_level"
+    - "policy_type"
+    - "coverage_type"
+    - "region"
+  numerical_columns:
+    - "coverage_amount"
+    - "age"
+    - "bmi"
+    - "deductible_amount"
+    - "policy_term"
+
+# Feature engineering
+feature_engineering:
+  create_interactions: true
+  polynomial_features: false
+  feature_selection: true
+  risk_premium_features: true  # Risk-based pricing features
+  coverage_ratio_features: true  # Coverage/amount ratios
+
+# MLflow configuration
+mlflow:
+  tracking_uri: "sqlite:///mlruns/mlflow.db"
+  experiment_name: "premium_calculation_experiment"
+  registered_model_name: "premium_calculation_model"
+
+# Output paths
+output:
+  model_path: "models/premium_calculation/v1.0.0/model.pkl"
+  preprocessor_path: "models/premium_calculation/v1.0.0/preprocessor.pkl"
+  metrics_path: "models/premium_calculation/v1.0.0/metrics.json"
+  feature_importance_path: "models/premium_calculation/v1.0.0/feature_importance.json"
+
+# Evaluation metrics
+evaluation:
+  primary_metric: "mape"  # Mean Absolute Percentage Error (important for pricing)
+  metrics:
+    - "mse"
+    - "rmse"
+    - "mae"
+    - "mape"
+    - "r2_score"
+
+

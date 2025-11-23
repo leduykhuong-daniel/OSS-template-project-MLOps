@@ -81,19 +81,19 @@ for model in production_models:
     globals()[dag_id] = create_model_training_dag(model.model_id)
 
 
-# Create workflow DAG for credit approval
-credit_approval_dag = DAG(
-    'credit_approval_workflow_training',
+# Create workflow DAG for insurance underwriting
+insurance_underwriting_dag = DAG(
+    'insurance_underwriting_workflow_training',
     default_args=default_args,
-    description='Training pipeline for credit approval workflow',
+    description='Training pipeline for insurance underwriting workflow',
     schedule_interval=timedelta(days=1),
     start_date=datetime(2024, 1, 1),
     catchup=False,
-    tags=['mlops', 'workflow', 'credit_approval'],
+    tags=['mlops', 'workflow', 'insurance_underwriting'],
 )
 
 # Get workflow models
-workflow_models = registry.get_workflow_models('credit_approval_workflow')
+workflow_models = registry.get_workflow_models('insurance_underwriting_workflow')
 
 # Create training tasks for each model in workflow
 previous_task = None
@@ -102,7 +102,7 @@ for model in workflow_models:
         task_id=f'train_{model.model_id}',
         python_callable=train_model_task,
         op_args=[model.model_id],
-        dag=credit_approval_dag,
+        dag=insurance_underwriting_dag,
     )
     
     if previous_task:

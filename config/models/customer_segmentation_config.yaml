@@ -19,7 +19,7 @@ data:
 model_config:
   type: "kmeans"  # kmeans, dbscan, hierarchical
   parameters:
-    n_clusters: 5  # Number of customer segments
+    n_clusters: 6  # Number of customer segments
     init: "k-means++"
     n_init: 10
     max_iter: 300
@@ -35,15 +35,17 @@ training:
 # Preprocessing
 preprocessing:
   categorical_columns:
-    - "customer_type"
+    - "policy_type"
     - "region"
+    - "acquisition_channel"
   numerical_columns:
     - "age"
-    - "income"
-    - "credit_score"
-    - "transaction_frequency"
-    - "average_transaction_amount"
-    - "customer_lifetime_months"
+    - "premium_amount"
+    - "coverage_amount"
+    - "policy_age_months"
+    - "claims_count"
+    - "total_claims_amount"
+    - "customer_tenure_months"
 
 # Feature engineering
 feature_engineering:

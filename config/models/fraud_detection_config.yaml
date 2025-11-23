@@ -17,13 +17,14 @@ data:
 
 # Model configuration
 model_config:
-  type: "random_forest"  # random_forest, xgboost, lightgbm, etc.
+  type: "xgboost"  # xgboost, lightgbm, random_forest
   parameters:
-    n_estimators: 200
-    max_depth: 15
-    min_samples_split: 3
-    min_samples_leaf: 1
-    class_weight: "balanced"  # Handle imbalanced data
+    n_estimators: 300
+    max_depth: 12
+    learning_rate: 0.05
+    subsample: 0.8
+    colsample_bytree: 0.8
+    scale_pos_weight: 10  # Handle imbalanced fraud data
     random_state: 42
 
 # Training parameters
@@ -39,11 +40,13 @@ preprocessing:
     - "application_channel"
     - "device_type"
     - "ip_country"
+    - "document_verification_status"
   numerical_columns:
     - "application_time"
     - "device_fingerprint_score"
     - "ip_risk_score"
     - "velocity_features"
+    - "document_similarity_score"
 
 # Feature engineering
 feature_engineering:
@@ -51,6 +54,7 @@ feature_engineering:
   polynomial_features: false
   feature_selection: true
   handle_imbalance: true  # SMOTE, undersampling, etc.
+  behavioral_features: true  # Application patterns, timing features
 
 # MLflow configuration
 mlflow:
@@ -76,4 +80,5 @@ evaluation:
     - "roc_auc"
     - "pr_auc"
     - "confusion_matrix"
+
 

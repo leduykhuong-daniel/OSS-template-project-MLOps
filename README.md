@@ -31,7 +31,7 @@ Kiến trúc được chia thành 3 giai đoạn chính:
 
 Template này đã được cải tiến để hỗ trợ **quản lý nhiều ML models trong một dự án**, đặc biệt phù hợp cho:
 
-- **Quy trình tín dụng end-to-end** với nhiều models ở các giai đoạn khác nhau
+- **Quy trình bảo hiểm số end-to-end** với 10 models ở các giai đoạn khác nhau
 - **Workflow phức tạp** với dependencies giữa các models
 - **Quản lý lifecycle** đồng nhất cho tất cả models
 
@@ -316,12 +316,12 @@ template-project-MLOps/
 
 ### Model Catalog
 
-File `config/model_catalog.yaml` quản lý tất cả models:
+File `config/model_catalog.yaml` quản lý tất cả 10 models:
 
 ```yaml
 models:
-  credit_scoring:
-    name: "Credit Scoring Model"
+  risk_assessment:
+    name: "Risk Assessment Model"
     stage: "underwriting"
     status: "production"
     version: "v1.0.0"
@@ -332,7 +332,7 @@ models:
 
 ```bash
 # Train một model cụ thể
-./scripts/train_model.sh credit_scoring
+./scripts/train_model.sh risk_assessment
 
 # Train tất cả models trong một stage
 ./scripts/train_stage.sh underwriting
@@ -348,7 +348,7 @@ GET /api/v1/models
 POST /api/v1/models/{model_id}/predict
 
 # Predict với workflow end-to-end
-POST /api/v1/workflows/{workflow_name}/predict
+POST /api/v1/workflows/insurance_underwriting_workflow/predict
 ```
 
 📖 **Xem hướng dẫn chi tiết**: [Multi-Model Guide](docs/MULTI_MODEL_GUIDE.md)

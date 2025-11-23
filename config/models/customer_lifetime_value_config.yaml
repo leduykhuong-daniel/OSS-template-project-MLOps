@@ -40,14 +40,16 @@ training:
 preprocessing:
   categorical_columns:
     - "customer_segment"
-    - "product_category"
+    - "policy_type"
     - "acquisition_channel"
+    - "region"
   numerical_columns:
-    - "customer_age_months"
-    - "average_monthly_revenue"
-    - "transaction_frequency"
-    - "average_transaction_value"
-    - "retention_rate"
+    - "customer_tenure_months"
+    - "average_premium_amount"
+    - "total_premium_paid"
+    - "claims_count"
+    - "total_claims_amount"
+    - "churn_probability"
     - "cross_sell_count"
 
 # Feature engineering
@@ -55,9 +57,9 @@ feature_engineering:
   create_interactions: true
   polynomial_features: false
   feature_selection: true
-  temporal_features: true  # Customer age, tenure, etc.
+  temporal_features: true  # Customer tenure, policy age
   behavioral_features: true  # Engagement, loyalty metrics
-  rfm_features: true  # Recency, Frequency, Monetary
+  value_features: true  # Premium/claims ratios, profitability
 
 # MLflow configuration
 mlflow:

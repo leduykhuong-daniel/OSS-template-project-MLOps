@@ -2,7 +2,7 @@
 
 ## Tổng quan
 
-Template này đã được cải tiến để hỗ trợ quản lý nhiều ML models trong một dự án, đặc biệt phù hợp cho các quy trình tín dụng end-to-end với nhiều models ở các giai đoạn khác nhau.
+Template này đã được cải tiến để hỗ trợ quản lý nhiều ML models trong một dự án, đặc biệt phù hợp cho quy trình bảo hiểm số end-to-end với 10 models ở các giai đoạn khác nhau.
 
 ## Kiến trúc Multi-Model
 
@@ -12,14 +12,14 @@ File `config/model_catalog.yaml` là trung tâm quản lý tất cả các model
 
 ```yaml
 models:
-  credit_scoring:
-    name: "Credit Scoring Model"
+  risk_assessment:
+    name: "Risk Assessment Model"
     stage: "underwriting"
     stage_order: 1
     model_type: "classification"
     status: "production"
     version: "v1.0.0"
-    config_path: "config/models/credit_scoring_config.yaml"
+    config_path: "config/models/risk_assessment_config.yaml"
     dependencies: []
 ```
 
@@ -27,7 +27,7 @@ models:
 
 ```
 models/
-├── credit_scoring/
+├── risk_assessment/
 │   └── v1.0.0/
 │       ├── model.pkl
 │       ├── preprocessor.pkl
@@ -40,7 +40,7 @@ models/
 config/
 ├── model_catalog.yaml          # Catalog chính
 └── models/
-    ├── credit_scoring_config.yaml
+    ├── risk_assessment_config.yaml
     ├── fraud_detection_config.yaml
     └── ...
 ```
@@ -70,7 +70,7 @@ production_models = registry.get_production_models()
 
 ```bash
 # Training một model cụ thể
-./scripts/train_model.sh credit_scoring
+./scripts/train_model.sh risk_assessment
 
 # Training tất cả models trong một stage
 ./scripts/train_stage.sh underwriting
@@ -105,13 +105,13 @@ GET /api/v1/models
 GET /api/v1/models/{model_id}
 
 # Predict với một model
-POST /api/v1/models/{model_id}/predict
+POST /api/v1/models/risk_assessment/predict
 {
     "features": [1.0, 2.0, 3.0, ...]
 }
 
 # Predict với workflow end-to-end
-POST /api/v1/workflows/{workflow_name}/predict
+POST /api/v1/workflows/insurance_underwriting_workflow/predict
 {
     "features": [1.0, 2.0, 3.0, ...]
 }
@@ -123,17 +123,17 @@ Template hỗ trợ định nghĩa workflows để chạy nhiều models theo th
 
 ```yaml
 workflows:
-  credit_approval_workflow:
-    name: "Credit Approval Workflow"
+  insurance_underwriting_workflow:
+    name: "Insurance Underwriting Workflow"
     stages:
       - stage: "underwriting"
         models:
-          - credit_scoring
+          - risk_assessment
           - fraud_detection
         order: "parallel"
-      - stage: "verification"
+      - stage: "pricing"
         models:
-          - income_verification
+          - premium_calculation
         order: "sequential"
 ```
 
@@ -151,8 +151,8 @@ workflows:
 Models có thể phụ thuộc vào nhau:
 
 ```yaml
-loan_amount_recommendation:
-  dependencies: ["credit_scoring", "income_verification"]
+premium_calculation:
+  dependencies: ["risk_assessment"]
 ```
 
 Khi training, dependencies sẽ được xử lý tự động.
@@ -162,7 +162,7 @@ Khi training, dependencies sẽ được xử lý tự động.
 Mỗi model có version riêng:
 
 ```yaml
-credit_scoring:
+risk_assessment:
   version: "v1.0.0"
 ```
 
@@ -193,10 +193,14 @@ Monitor toàn bộ workflow:
 
 Nhóm models theo giai đoạn trong quy trình:
 
-- `underwriting`: Credit scoring, fraud detection
-- `verification`: Income verification
-- `pricing`: Interest rate prediction
-- `risk_assessment`: Default probability
+- `underwriting`: Risk assessment, fraud detection
+- `pricing`: Premium calculation
+- `risk_management`: Claim prediction
+- `claims_processing`: Claim validation, claim amount estimation
+- `marketing`: Customer segmentation
+- `retention`: Churn prediction
+- `sales`: Product recommendation
+- `analytics`: Customer lifetime value
 
 ### 2. Quản lý Dependencies
 
@@ -214,10 +218,10 @@ Test từng model riêng và test workflow end-to-end:
 
 ```python
 # Unit test cho từng model
-pytest tests/unit/test_credit_scoring.py
+pytest tests/unit/test_risk_assessment.py
 
 # Integration test cho workflow
-pytest tests/integration/test_credit_approval_workflow.py
+pytest tests/integration/test_insurance_underwriting_workflow.py
 ```
 
 ### 5. Deployment Strategy
@@ -227,20 +231,20 @@ pytest tests/integration/test_credit_approval_workflow.py
 - Gradual rollout
 - Rollback plan
 
-## Ví dụ: Credit Approval Workflow
+## Ví dụ: Insurance Digital Workflow
 
-Quy trình phê duyệt tín dụng với 10 models:
+Quy trình bảo hiểm số end-to-end với 10 models:
 
-1. **Credit Scoring** (underwriting) - Đánh giá điểm tín dụng
+1. **Risk Assessment** (underwriting) - Đánh giá rủi ro
 2. **Fraud Detection** (underwriting) - Phát hiện gian lận
-3. **Income Verification** (verification) - Xác minh thu nhập
-4. **Loan Amount Recommendation** (underwriting) - Đề xuất hạn mức
-5. **Interest Rate Prediction** (pricing) - Dự đoán lãi suất
-6. **Default Probability** (risk_assessment) - Xác suất vỡ nợ
+3. **Premium Calculation** (pricing) - Tính toán phí bảo hiểm
+4. **Claim Prediction** (risk_management) - Dự đoán khả năng claim
+5. **Claim Validation** (claims_processing) - Xác thực claim
+6. **Claim Amount Estimation** (claims_processing) - Ước tính số tiền claim
 7. **Customer Segmentation** (marketing) - Phân khúc khách hàng
-8. **Early Warning** (monitoring) - Cảnh báo sớm
-9. **Collection Strategy** (collection) - Chiến lược thu hồi
-10. **Customer Lifetime Value** (analytics) - Giá trị khách hàng
+8. **Churn Prediction** (retention) - Dự đoán khách hàng rời bỏ
+9. **Product Recommendation** (sales) - Đề xuất sản phẩm
+10. **Customer Lifetime Value** (analytics) - Giá trị khách hàng trọn đời
 
 Mỗi model có config riêng, có thể train độc lập hoặc theo workflow.
 
@@ -252,7 +256,7 @@ Mỗi model có config riêng, có thể train độc lập hoặc theo workflow
 # Check model path
 from src.common.model_registry import ModelRegistry
 registry = ModelRegistry()
-model_path = registry.get_model_path("credit_scoring")
+model_path = registry.get_model_path("risk_assessment")
 print(model_path.exists())
 ```
 
@@ -270,6 +274,6 @@ model_id:
 Đảm bảo `config_path` trong catalog trỏ đúng file config:
 
 ```yaml
-config_path: "config/models/credit_scoring_config.yaml"
+config_path: "config/models/risk_assessment_config.yaml"
 ```
 

@@ -1,28 +1,29 @@
 # Model Catalog - Quản lý danh sách các ML models trong dự án
+# Quy trình Bảo hiểm Số End-to-End với 10 ML Models
 # Mỗi model được định nghĩa với metadata và cấu hình riêng
 
 models:
-  # Model 1: Credit Scoring - Đánh giá điểm tín dụng ban đầu
-  credit_scoring:
-    name: "Credit Scoring Model"
-    description: "Model đánh giá điểm tín dụng ban đầu cho khách hàng"
-    stage: "underwriting"  # Giai đoạn trong quy trình tín dụng
+  # Model 1: Risk Assessment - Đánh giá rủi ro
+  risk_assessment:
+    name: "Risk Assessment Model"
+    description: "Model đánh giá mức độ rủi ro của khách hàng khi mua bảo hiểm"
+    stage: "underwriting"  # Giai đoạn trong quy trình bảo hiểm
     stage_order: 1
     model_type: "classification"
     status: "production"  # development, staging, production, archived
     version: "v1.0.0"
-    config_path: "config/models/credit_scoring_config.yaml"
-    training_data_path: "data/processed/credit_scoring/train.csv"
-    mlflow_experiment: "credit_scoring_experiment"
-    mlflow_model_name: "credit_scoring_model"
+    config_path: "config/models/risk_assessment_config.yaml"
+    training_data_path: "data/processed/risk_assessment/train.csv"
+    mlflow_experiment: "risk_assessment_experiment"
+    mlflow_model_name: "risk_assessment_model"
     endpoints:
-      - "/api/v1/models/credit_scoring/predict"
+      - "/api/v1/models/risk_assessment/predict"
     dependencies: []  # Models phụ thuộc trước đó
     
   # Model 2: Fraud Detection - Phát hiện gian lận
   fraud_detection:
     name: "Fraud Detection Model"
-    description: "Model phát hiện gian lận trong đơn xin vay"
+    description: "Model phát hiện gian lận trong đơn đăng ký bảo hiểm"
     stage: "underwriting"
     stage_order: 2
     model_type: "classification"
@@ -36,78 +37,78 @@ models:
       - "/api/v1/models/fraud_detection/predict"
     dependencies: []
     
-  # Model 3: Income Verification - Xác minh thu nhập
-  income_verification:
-    name: "Income Verification Model"
-    description: "Model xác minh và dự đoán thu nhập khách hàng"
-    stage: "verification"
+  # Model 3: Premium Calculation - Tính toán phí bảo hiểm
+  premium_calculation:
+    name: "Premium Calculation Model"
+    description: "Model tính toán phí bảo hiểm phù hợp dựa trên rủi ro"
+    stage: "pricing"
     stage_order: 3
     model_type: "regression"
     status: "production"
     version: "v1.0.0"
-    config_path: "config/models/income_verification_config.yaml"
-    training_data_path: "data/processed/income_verification/train.csv"
-    mlflow_experiment: "income_verification_experiment"
-    mlflow_model_name: "income_verification_model"
+    config_path: "config/models/premium_calculation_config.yaml"
+    training_data_path: "data/processed/premium_calculation/train.csv"
+    mlflow_experiment: "premium_calculation_experiment"
+    mlflow_model_name: "premium_calculation_model"
     endpoints:
-      - "/api/v1/models/income_verification/predict"
-    dependencies: ["credit_scoring"]
+      - "/api/v1/models/premium_calculation/predict"
+    dependencies: ["risk_assessment"]
     
-  # Model 4: Loan Amount Recommendation - Đề xuất hạn mức vay
-  loan_amount_recommendation:
-    name: "Loan Amount Recommendation Model"
-    description: "Model đề xuất hạn mức vay phù hợp"
-    stage: "underwriting"
+  # Model 4: Claim Prediction - Dự đoán khả năng claim
+  claim_prediction:
+    name: "Claim Prediction Model"
+    description: "Model dự đoán khả năng khách hàng sẽ claim trong tương lai"
+    stage: "risk_management"
     stage_order: 4
-    model_type: "regression"
-    status: "production"
-    version: "v1.0.0"
-    config_path: "config/models/loan_amount_recommendation_config.yaml"
-    training_data_path: "data/processed/loan_amount_recommendation/train.csv"
-    mlflow_experiment: "loan_amount_recommendation_experiment"
-    mlflow_model_name: "loan_amount_recommendation_model"
-    endpoints:
-      - "/api/v1/models/loan_amount_recommendation/predict"
-    dependencies: ["credit_scoring", "income_verification"]
-    
-  # Model 5: Interest Rate Prediction - Dự đoán lãi suất
-  interest_rate_prediction:
-    name: "Interest Rate Prediction Model"
-    description: "Model dự đoán lãi suất cho khoản vay"
-    stage: "pricing"
-    stage_order: 5
-    model_type: "regression"
-    status: "production"
-    version: "v1.0.0"
-    config_path: "config/models/interest_rate_prediction_config.yaml"
-    training_data_path: "data/processed/interest_rate_prediction/train.csv"
-    mlflow_experiment: "interest_rate_prediction_experiment"
-    mlflow_model_name: "interest_rate_prediction_model"
-    endpoints:
-      - "/api/v1/models/interest_rate_prediction/predict"
-    dependencies: ["credit_scoring", "loan_amount_recommendation"]
-    
-  # Model 6: Default Probability - Xác suất vỡ nợ
-  default_probability:
-    name: "Default Probability Model"
-    description: "Model dự đoán xác suất vỡ nợ của khách hàng"
-    stage: "risk_assessment"
-    stage_order: 6
     model_type: "classification"
     status: "production"
     version: "v1.0.0"
-    config_path: "config/models/default_probability_config.yaml"
-    training_data_path: "data/processed/default_probability/train.csv"
-    mlflow_experiment: "default_probability_experiment"
-    mlflow_model_name: "default_probability_model"
+    config_path: "config/models/claim_prediction_config.yaml"
+    training_data_path: "data/processed/claim_prediction/train.csv"
+    mlflow_experiment: "claim_prediction_experiment"
+    mlflow_model_name: "claim_prediction_model"
     endpoints:
-      - "/api/v1/models/default_probability/predict"
-    dependencies: ["credit_scoring", "loan_amount_recommendation"]
+      - "/api/v1/models/claim_prediction/predict"
+    dependencies: ["risk_assessment"]
+    
+  # Model 5: Claim Validation - Xác thực claim
+  claim_validation:
+    name: "Claim Validation Model"
+    description: "Model xác thực tính hợp lệ của claim"
+    stage: "claims_processing"
+    stage_order: 5
+    model_type: "classification"
+    status: "production"
+    version: "v1.0.0"
+    config_path: "config/models/claim_validation_config.yaml"
+    training_data_path: "data/processed/claim_validation/train.csv"
+    mlflow_experiment: "claim_validation_experiment"
+    mlflow_model_name: "claim_validation_model"
+    endpoints:
+      - "/api/v1/models/claim_validation/predict"
+    dependencies: ["fraud_detection"]
+    
+  # Model 6: Claim Amount Estimation - Ước tính số tiền claim
+  claim_amount_estimation:
+    name: "Claim Amount Estimation Model"
+    description: "Model ước tính số tiền claim hợp lý"
+    stage: "claims_processing"
+    stage_order: 6
+    model_type: "regression"
+    status: "production"
+    version: "v1.0.0"
+    config_path: "config/models/claim_amount_estimation_config.yaml"
+    training_data_path: "data/processed/claim_amount_estimation/train.csv"
+    mlflow_experiment: "claim_amount_estimation_experiment"
+    mlflow_model_name: "claim_amount_estimation_model"
+    endpoints:
+      - "/api/v1/models/claim_amount_estimation/predict"
+    dependencies: ["claim_validation"]
     
   # Model 7: Customer Segmentation - Phân khúc khách hàng
   customer_segmentation:
     name: "Customer Segmentation Model"
-    description: "Model phân khúc khách hàng theo đặc điểm"
+    description: "Model phân khúc khách hàng theo đặc điểm và hành vi"
     stage: "marketing"
     stage_order: 7
     model_type: "clustering"
@@ -121,44 +122,44 @@ models:
       - "/api/v1/models/customer_segmentation/predict"
     dependencies: []
     
-  # Model 8: Early Warning System - Hệ thống cảnh báo sớm
-  early_warning:
-    name: "Early Warning System Model"
-    description: "Model cảnh báo sớm về rủi ro vỡ nợ"
-    stage: "monitoring"
+  # Model 8: Churn Prediction - Dự đoán khách hàng rời bỏ
+  churn_prediction:
+    name: "Churn Prediction Model"
+    description: "Model dự đoán khả năng khách hàng không gia hạn bảo hiểm"
+    stage: "retention"
     stage_order: 8
     model_type: "classification"
     status: "production"
     version: "v1.0.0"
-    config_path: "config/models/early_warning_config.yaml"
-    training_data_path: "data/processed/early_warning/train.csv"
-    mlflow_experiment: "early_warning_experiment"
-    mlflow_model_name: "early_warning_model"
+    config_path: "config/models/churn_prediction_config.yaml"
+    training_data_path: "data/processed/churn_prediction/train.csv"
+    mlflow_experiment: "churn_prediction_experiment"
+    mlflow_model_name: "churn_prediction_model"
     endpoints:
-      - "/api/v1/models/early_warning/predict"
-    dependencies: ["default_probability"]
+      - "/api/v1/models/churn_prediction/predict"
+    dependencies: ["customer_segmentation"]
     
-  # Model 9: Collection Strategy - Chiến lược thu hồi
-  collection_strategy:
-    name: "Collection Strategy Model"
-    description: "Model đề xuất chiến lược thu hồi nợ"
-    stage: "collection"
+  # Model 9: Product Recommendation - Đề xuất sản phẩm
+  product_recommendation:
+    name: "Product Recommendation Model"
+    description: "Model đề xuất sản phẩm bảo hiểm phù hợp cho khách hàng"
+    stage: "sales"
     stage_order: 9
     model_type: "classification"
     status: "production"
     version: "v1.0.0"
-    config_path: "config/models/collection_strategy_config.yaml"
-    training_data_path: "data/processed/collection_strategy/train.csv"
-    mlflow_experiment: "collection_strategy_experiment"
-    mlflow_model_name: "collection_strategy_model"
+    config_path: "config/models/product_recommendation_config.yaml"
+    training_data_path: "data/processed/product_recommendation/train.csv"
+    mlflow_experiment: "product_recommendation_experiment"
+    mlflow_model_name: "product_recommendation_model"
     endpoints:
-      - "/api/v1/models/collection_strategy/predict"
-    dependencies: ["early_warning"]
+      - "/api/v1/models/product_recommendation/predict"
+    dependencies: ["customer_segmentation"]
     
   # Model 10: Customer Lifetime Value - Giá trị khách hàng trọn đời
   customer_lifetime_value:
     name: "Customer Lifetime Value Model"
-    description: "Model dự đoán giá trị khách hàng trọn đời"
+    description: "Model dự đoán giá trị khách hàng trọn đời cho công ty bảo hiểm"
     stage: "analytics"
     stage_order: 10
     model_type: "regression"
@@ -170,33 +171,61 @@ models:
     mlflow_model_name: "customer_lifetime_value_model"
     endpoints:
       - "/api/v1/models/customer_lifetime_value/predict"
-    dependencies: ["customer_segmentation"]
+    dependencies: ["customer_segmentation", "churn_prediction"]
 
 # Workflow definitions - Định nghĩa các quy trình end-to-end
 workflows:
-  credit_approval_workflow:
-    name: "Credit Approval Workflow"
-    description: "Quy trình phê duyệt tín dụng end-to-end"
+  insurance_underwriting_workflow:
+    name: "Insurance Underwriting Workflow"
+    description: "Quy trình đánh giá và phê duyệt bảo hiểm end-to-end"
     stages:
       - stage: "underwriting"
         models:
-          - credit_scoring
+          - risk_assessment
           - fraud_detection
-          - loan_amount_recommendation
         order: "parallel"  # parallel hoặc sequential
-      - stage: "verification"
-        models:
-          - income_verification
-        order: "sequential"
       - stage: "pricing"
         models:
-          - interest_rate_prediction
+          - premium_calculation
         order: "sequential"
-      - stage: "risk_assessment"
+      - stage: "risk_management"
         models:
-          - default_probability
+          - claim_prediction
         order: "sequential"
-    output: "approval_decision"
+    output: "policy_approval"
+    
+  insurance_claims_workflow:
+    name: "Insurance Claims Processing Workflow"
+    description: "Quy trình xử lý claims end-to-end"
+    stages:
+      - stage: "claims_processing"
+        models:
+          - claim_validation
+          - claim_amount_estimation
+        order: "sequential"
+    output: "claim_decision"
+    
+  insurance_customer_management_workflow:
+    name: "Customer Management Workflow"
+    description: "Quy trình quản lý khách hàng end-to-end"
+    stages:
+      - stage: "marketing"
+        models:
+          - customer_segmentation
+        order: "sequential"
+      - stage: "sales"
+        models:
+          - product_recommendation
+        order: "sequential"
+      - stage: "retention"
+        models:
+          - churn_prediction
+        order: "sequential"
+      - stage: "analytics"
+        models:
+          - customer_lifetime_value
+        order: "sequential"
+    output: "customer_insights"
 
 # Model registry settings
 registry:
@@ -204,4 +233,3 @@ registry:
   model_store_path: "models"
   enable_versioning: true
   auto_promote_to_production: false  # Require manual approval
-

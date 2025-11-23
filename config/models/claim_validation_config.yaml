@@ -1,0 +1,80 @@
+# Claim Validation Model Configuration
+
+# Model metadata
+model:
+  model_id: "claim_validation"
+  name: "Claim Validation Model"
+  type: "classification"
+  version: "v1.0.0"
+
+# Data paths
+data:
+  raw_data_path: "data/raw/claim_validation"
+  processed_data_path: "data/processed/claim_validation"
+  train_data_path: "data/processed/claim_validation/train.csv"
+  test_data_path: "data/processed/claim_validation/test.csv"
+  target_column: "claim_status"  # valid, suspicious, invalid
+
+# Model configuration
+model_config:
+  type: "random_forest"  # random_forest, xgboost, lightgbm
+  parameters:
+    n_estimators: 250
+    max_depth: 15
+    min_samples_split: 3
+    min_samples_leaf: 1
+    class_weight: "balanced"
+    random_state: 42
+
+# Training parameters
+training:
+  test_size: 0.2
+  validation_split: 0.1
+  random_state: 42
+  cv_folds: 5
+
+# Preprocessing
+preprocessing:
+  categorical_columns:
+    - "claim_type"
+    - "incident_type"
+    - "document_quality"
+    - "fraud_risk_score_category"
+  numerical_columns:
+    - "claim_amount"
+    - "policy_coverage_amount"
+    - "time_since_incident"
+    - "fraud_detection_score"
+    - "document_verification_score"
+
+# Feature engineering
+feature_engineering:
+  create_interactions: true
+  polynomial_features: false
+  feature_selection: true
+  validation_features: true  # Claim-policy matching, timing features
+  document_analysis_features: true  # Document quality, consistency
+
+# MLflow configuration
+mlflow:
+  tracking_uri: "sqlite:///mlruns/mlflow.db"
+  experiment_name: "claim_validation_experiment"
+  registered_model_name: "claim_validation_model"
+
+# Output paths
+output:
+  model_path: "models/claim_validation/v1.0.0/model.pkl"
+  preprocessor_path: "models/claim_validation/v1.0.0/preprocessor.pkl"
+  metrics_path: "models/claim_validation/v1.0.0/metrics.json"
+  feature_importance_path: "models/claim_validation/v1.0.0/feature_importance.json"
+
+# Evaluation metrics
+evaluation:
+  primary_metric: "f1_score_macro"  # Multi-class F1 score
+  metrics:
+    - "accuracy"
+    - "precision_macro"
+    - "recall_macro"
+    - "f1_score_macro"
+    - "confusion_matrix"
+

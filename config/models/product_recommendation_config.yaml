@@ -1,0 +1,81 @@
+# Product Recommendation Model Configuration
+
+# Model metadata
+model:
+  model_id: "product_recommendation"
+  name: "Product Recommendation Model"
+  type: "classification"
+  version: "v1.0.0"
+
+# Data paths
+data:
+  raw_data_path: "data/raw/product_recommendation"
+  processed_data_path: "data/processed/product_recommendation"
+  train_data_path: "data/processed/product_recommendation/train.csv"
+  test_data_path: "data/processed/product_recommendation/test.csv"
+  target_column: "recommended_product"  # product_id or product_category
+
+# Model configuration
+model_config:
+  type: "xgboost"  # xgboost, lightgbm, random_forest
+  parameters:
+    n_estimators: 200
+    max_depth: 10
+    learning_rate: 0.05
+    subsample: 0.8
+    colsample_bytree: 0.8
+    random_state: 42
+
+# Training parameters
+training:
+  test_size: 0.2
+  validation_split: 0.1
+  random_state: 42
+  cv_folds: 5
+
+# Preprocessing
+preprocessing:
+  categorical_columns:
+    - "customer_segment"
+    - "current_policy_type"
+    - "region"
+    - "age_group"
+  numerical_columns:
+    - "age"
+    - "income"
+    - "current_premium"
+    - "coverage_gap_score"
+    - "affordability_score"
+
+# Feature engineering
+feature_engineering:
+  create_interactions: true
+  polynomial_features: false
+  feature_selection: true
+  recommendation_features: true  # Coverage gaps, complementary products
+  customer_preference_features: true  # Historical preferences, needs
+
+# MLflow configuration
+mlflow:
+  tracking_uri: "sqlite:///mlruns/mlflow.db"
+  experiment_name: "product_recommendation_experiment"
+  registered_model_name: "product_recommendation_model"
+
+# Output paths
+output:
+  model_path: "models/product_recommendation/v1.0.0/model.pkl"
+  preprocessor_path: "models/product_recommendation/v1.0.0/preprocessor.pkl"
+  metrics_path: "models/product_recommendation/v1.0.0/metrics.json"
+  feature_importance_path: "models/product_recommendation/v1.0.0/feature_importance.json"
+
+# Evaluation metrics
+evaluation:
+  primary_metric: "f1_score_macro"  # Multi-class F1 score
+  metrics:
+    - "accuracy"
+    - "precision_macro"
+    - "recall_macro"
+    - "f1_score_macro"
+    - "confusion_matrix"
+
+

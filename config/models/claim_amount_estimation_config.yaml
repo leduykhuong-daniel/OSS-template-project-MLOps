@@ -1,0 +1,82 @@
+# Claim Amount Estimation Model Configuration
+
+# Model metadata
+model:
+  model_id: "claim_amount_estimation"
+  name: "Claim Amount Estimation Model"
+  type: "regression"
+  version: "v1.0.0"
+
+# Data paths
+data:
+  raw_data_path: "data/raw/claim_amount_estimation"
+  processed_data_path: "data/processed/claim_amount_estimation"
+  train_data_path: "data/processed/claim_amount_estimation/train.csv"
+  test_data_path: "data/processed/claim_amount_estimation/test.csv"
+  target_column: "claim_amount"
+
+# Model configuration
+model_config:
+  type: "xgboost"  # xgboost, lightgbm, gradient_boosting
+  parameters:
+    n_estimators: 300
+    max_depth: 12
+    learning_rate: 0.03
+    subsample: 0.8
+    colsample_bytree: 0.8
+    reg_alpha: 0.1
+    reg_lambda: 1.0
+    random_state: 42
+
+# Training parameters
+training:
+  test_size: 0.2
+  validation_split: 0.1
+  random_state: 42
+  cv_folds: 5
+
+# Preprocessing
+preprocessing:
+  categorical_columns:
+    - "claim_type"
+    - "incident_type"
+    - "damage_severity"
+    - "region"
+  numerical_columns:
+    - "policy_coverage_amount"
+    - "deductible_amount"
+    - "damage_assessment_score"
+    - "repair_cost_estimate"
+    - "market_value"
+
+# Feature engineering
+feature_engineering:
+  create_interactions: true
+  polynomial_features: false
+  feature_selection: true
+  damage_assessment_features: true  # Damage severity, repair estimates
+  coverage_ratio_features: true  # Claim/coverage ratios
+
+# MLflow configuration
+mlflow:
+  tracking_uri: "sqlite:///mlruns/mlflow.db"
+  experiment_name: "claim_amount_estimation_experiment"
+  registered_model_name: "claim_amount_estimation_model"
+
+# Output paths
+output:
+  model_path: "models/claim_amount_estimation/v1.0.0/model.pkl"
+  preprocessor_path: "models/claim_amount_estimation/v1.0.0/preprocessor.pkl"
+  metrics_path: "models/claim_amount_estimation/v1.0.0/metrics.json"
+  feature_importance_path: "models/claim_amount_estimation/v1.0.0/feature_importance.json"
+
+# Evaluation metrics
+evaluation:
+  primary_metric: "mae"  # Mean Absolute Error
+  metrics:
+    - "mse"
+    - "rmse"
+    - "mae"
+    - "mape"
+    - "r2_score"
+

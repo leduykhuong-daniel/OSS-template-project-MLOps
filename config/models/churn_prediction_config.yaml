@@ -1,0 +1,85 @@
+# Churn Prediction Model Configuration
+
+# Model metadata
+model:
+  model_id: "churn_prediction"
+  name: "Churn Prediction Model"
+  type: "classification"
+  version: "v1.0.0"
+
+# Data paths
+data:
+  raw_data_path: "data/raw/churn_prediction"
+  processed_data_path: "data/processed/churn_prediction"
+  train_data_path: "data/processed/churn_prediction/train.csv"
+  test_data_path: "data/processed/churn_prediction/test.csv"
+  target_column: "will_churn"  # 0: will renew, 1: will churn
+
+# Model configuration
+model_config:
+  type: "lightgbm"  # lightgbm, xgboost, random_forest
+  parameters:
+    n_estimators: 250
+    max_depth: 12
+    learning_rate: 0.05
+    num_leaves: 50
+    min_child_samples: 20
+    subsample: 0.8
+    colsample_bytree: 0.8
+    class_weight: "balanced"
+    random_state: 42
+
+# Training parameters
+training:
+  test_size: 0.2
+  validation_split: 0.1
+  random_state: 42
+  cv_folds: 5
+
+# Preprocessing
+preprocessing:
+  categorical_columns:
+    - "customer_segment"
+    - "policy_type"
+    - "payment_method"
+    - "region"
+  numerical_columns:
+    - "policy_age_months"
+    - "premium_amount"
+    - "claims_count"
+    - "customer_satisfaction_score"
+    - "days_since_last_interaction"
+    - "renewal_discount_offered"
+
+# Feature engineering
+feature_engineering:
+  create_interactions: true
+  polynomial_features: false
+  feature_selection: true
+  behavioral_features: true  # Payment patterns, interaction frequency
+  temporal_features: true  # Time to renewal, policy age
+
+# MLflow configuration
+mlflow:
+  tracking_uri: "sqlite:///mlruns/mlflow.db"
+  experiment_name: "churn_prediction_experiment"
+  registered_model_name: "churn_prediction_model"
+
+# Output paths
+output:
+  model_path: "models/churn_prediction/v1.0.0/model.pkl"
+  preprocessor_path: "models/churn_prediction/v1.0.0/preprocessor.pkl"
+  metrics_path: "models/churn_prediction/v1.0.0/metrics.json"
+  feature_importance_path: "models/churn_prediction/v1.0.0/feature_importance.json"
+
+# Evaluation metrics
+evaluation:
+  primary_metric: "roc_auc"  # ROC AUC for churn probability
+  metrics:
+    - "accuracy"
+    - "precision"
+    - "recall"
+    - "f1_score"
+    - "roc_auc"
+    - "pr_auc"
+
