@@ -1,11 +1,10 @@
 # Template Project MLOps
 
-
-
-Template dự án MLOps (Machine Learning Operations) hoàn chỉnh với kiến trúc end-to-end từ training, deployment đến monitoring.
+Template dự án MLOps (Machine Learning Operations) hoàn chỉnh với kiến trúc end-to-end từ training, deployment đến monitoring. **Template này dùng làm tham khảo cho F88 2026** về quản lý mô hình rủi ro (model catalog, registry, lifecycle, multi-model API, workflow) và **thể hiện rõ giá trị khi áp dụng trong bối cảnh Core Lending Lumina OS** — hệ điều hành core lending của F88 với kiến trúc 23 Engine và dòng chảy tín dụng E2E.
 
 ## 📋 Mục lục
 
+- [F88 2026 – Tham khảo quản lý mô hình rủi ro](#f88-2026--tham-khảo-quản-lý-mô-hình-rủi-ro) (gồm [giá trị trong Core Lending Lumina OS](#giá-trị-trong-core-lending-lumina-os))
 - [Tổng quan](#tổng-quan)
 - [Tính năng Multi-Model](#tính-năng-multi-model) ⭐ NEW
 - [Kiến trúc MLOps](#kiến-trúc-mlops)
@@ -46,6 +45,29 @@ Template này đã được cải tiến để hỗ trợ **quản lý nhiều M
 ✅ **Dependency Management**: Tự động xử lý dependencies giữa models  
 
 📖 **Xem chi tiết**: [Multi-Model Guide](docs/MULTI_MODEL_GUIDE.md)
+
+## F88 2026 – Tham khảo quản lý mô hình rủi ro
+
+Template này phục vụ **tham khảo kiến trúc và cách tổ chức** cho quản lý mô hình rủi ro (risk models) tại F88 năm 2026:
+
+- **Model Catalog / Registry**: Quản lý tập trung nhiều model rủi ro, versioning, staging (development → staging → production).
+- **Workflow theo giai đoạn**: Tổ chức model theo quy trình nghiệp vụ (underwriting, claims, pricing, …) tương tự quy trình bảo hiểm/tín dụng.
+- **Multi-model API & deployment**: Pattern serving nhiều model, routing theo `model_id`, workflow end-to-end; có thể áp dụng cho hệ thống scoring/risk tại F88.
+- **Monitoring**: Cấu hình mẫu Prometheus/Grafana và alerting cho model và service.
+
+### Giá trị trong Core Lending Lumina OS
+
+**Lumina OS** là hệ điều hành core lending của F88 (kiến trúc 23 Engine, dòng chảy tín dụng E2E, microservice/bounded context). Template MLOps này **bổ sung giá trị** trong bối cảnh đó như sau:
+
+| Giá trị | Mô tả ngắn |
+|--------|-------------|
+| **Model inventory & lifecycle** | Model Catalog và Registry trong template tương thích với **model inventory** và quy trình credit lifecycle (FraudNet, Asset Validator, Credit Underwriting, Dynamic Pricing, Collection Score, …) — có thể dùng làm pattern cho từng engine hoặc nhóm model trong Lumina OS. |
+| **Multi-model serving** | Một API phục vụ nhiều model (routing theo `model_id`), workflow theo stage — phù hợp với kiến trúc **nhiều engine** và luồng tín dụng có nhiều bước scoring/risk. |
+| **Versioning & staging** | Versioning model (MLflow) và staging (development → staging → production) hỗ trợ **model risk governance** và thay model an toàn trong vòng đời tín dụng. |
+| **Monitoring & model risk** | Cấu hình monitoring (Prometheus/Grafana, alerts) tham khảo cho **model risk monitoring** và báo cáo hiệu suất model theo từng giai đoạn (underwriting, pricing, collection). |
+| **Tham chiếu chéo** | Có thể dùng kết hợp với tài liệu **Credit Lifecycle & Model Risk Management** (quy trình E2E, process spec, model inventory) khi thiết kế hoặc triển khai phần ML/model risk trong Lumina OS. |
+
+**Lưu ý:** Đây là template tổng quát (ví dụ bảo hiểm). Dự án thật F88 / Lumina OS cần chỉnh lại catalog, config và dữ liệu theo nội bộ (quy định model risk, SKCL, 23 Engine, v.v.).
 
 ## 🏗️ Kiến trúc MLOps
 
@@ -366,8 +388,9 @@ cd template-project-MLOps
 python -m venv venv
 source venv/bin/activate  # Trên Windows: venv\Scripts\activate
 
-# Cài đặt dependencies
+# Cài đặt dependencies (chạy từ thư mục gốc repo)
 pip install -r requirements.txt
+# Hoặc cài package để import từ src.*: pip install -e .
 
 # Setup DVC
 dvc init
@@ -405,13 +428,15 @@ kubectl apply -f k8s/
 
 ### 4. Monitor Model
 
-```bash
-# Start monitoring stack
-docker-compose -f monitoring/docker-compose.yml up -d
+**Chạy local (API + MLflow):**
 
-# Access Grafana dashboard
-# http://localhost:3000
+```bash
+# Từ thư mục gốc repo
+docker-compose -f docker/docker-compose.yml up -d
+# API: http://localhost:8000 | MLflow: http://localhost:5000
 ```
+
+**Monitoring (Prometheus / Grafana):** Cấu hình mẫu nằm trong `monitoring/` (Prometheus, Grafana dashboards, alerts). Khi triển khai production, tích hợp với stack monitoring của bạn (ví dụ Prometheus Operator, Grafana Cloud).
 
 ## 🔄 Workflow MLOps
 
@@ -469,7 +494,7 @@ docker-compose -f monitoring/docker-compose.yml up -d
 
 ## 🤝 Contributing
 
-[Thêm hướng dẫn contributing nếu cần]
+[Thêm hướng dẫn contributing nếu cần]. CI: bước upload coverage (Codecov) là tùy chọn; set secret `CODECOV_TOKEN` nếu muốn báo cáo coverage.
 
 ## 📧 Contact
 
@@ -477,5 +502,5 @@ docker-compose -f monitoring/docker-compose.yml up -d
 
 ---
 
-**Lưu ý**: Đây là template project. Hãy customize theo nhu cầu cụ thể của dự án bạn.
+**Lưu ý**: Đây là template project, dùng làm **tham khảo F88 2026 – Quản lý mô hình rủi ro** và **tham chiếu giá trị trong Core Lending Lumina OS**. Hãy customize theo nhu cầu cụ thể của dự án bạn.
 

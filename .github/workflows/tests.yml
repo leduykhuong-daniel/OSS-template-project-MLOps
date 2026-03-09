@@ -35,6 +35,9 @@ jobs:
         pytest tests/integration/ -v
     
     - name: Upload coverage
+      if: env.CODECOV_TOKEN != ''
+      env:
+        CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
       uses: codecov/codecov-action@v3
       with:
         file: ./coverage.xml
