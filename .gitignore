@@ -100,3 +100,6 @@ dmypy.json
 
 # OS
 Thumbs.db
+
+# Obsidian (local notes)
+.obsidian/
